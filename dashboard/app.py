@@ -133,7 +133,7 @@ with tab_when:
     st.plotly_chart(fig, width="stretch")
 
     st.subheader("Every month at a glance")
-    st.caption("Air quality index of the worst pollutant, by month and hour. Green = cleaner air.")
+    st.caption("Air quality index of the worst pollutant, by month and hour.")
     grid = weighted_profile(base, ["pollutant", "month_of_year", "hour_of_day"])
     grid["index_pct"] = 100 * grid["level"] / grid["pollutant"].map(WHO)
     grid = grid.groupby(["month_of_year", "hour_of_day"], as_index=False)["index_pct"].max()
