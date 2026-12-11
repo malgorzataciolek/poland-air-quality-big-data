@@ -197,7 +197,7 @@ with tab_weather:
     st.plotly_chart(fig, width="stretch")
 
     days["temperature"] = pd.cut(days["avg_temp_c"], [-30, 0, 5, 10, 40], labels=["below 0°C", "0-5°C", "5-10°C", "above 10°C"])
-    days["Wind"] = pd.cut(
+    days["wind"] = pd.cut(
         days["avg_wind_kph"],
         bins=[0, 10, 20, 200],
         labels=[
