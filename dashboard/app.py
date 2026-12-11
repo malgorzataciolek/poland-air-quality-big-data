@@ -119,12 +119,12 @@ with tab_when:
     worst_pollutant = in_range.loc[in_range["index_pct"].idxmax(), "pollutant"]
     c3.metric("Main problem", worst_pollutant, help="The pollutant with the highest index in the worst hour")
 
-    st.caption(f"The cleanest and the dirtiest {WINDOW} hours in a row between {awake[0]:02d}:00 and {awake[1]:02d}:00 "
-               "(sidebar), for the chosen months and place. On the chart below, 13 = 13:00-14:00.")
+    st.caption(f"Best / worst {WINDOW} hours = the {WINDOW} hours in a row with the cleanest / dirtiest air, "
+               f"looked for only between {awake[0]:02d}:00 and {awake[1]:02d}:00 (change it in the sidebar).")
 
     st.subheader(f"Hour by hour: {season.lower()}")
     fig = px.line(profile.sort_values("hour_of_day"), x="hour_of_day", y="index_pct", color="pollutant",
-                  labels={"index_pct": "% of WHO guideline", "hour_of_day": "hour"}, markers=True)
+                  labels={"index_pct": "% of WHO guideline", "hour_of_day": "hour of the day (13 = 13:00-14:00)"}, markers=True)
     fig.update_xaxes(tickmode="array", tickvals=list(range(24)), ticktext=[f"{h:02d}" for h in range(24)], range=[-0.5, 23.5])
     for x0, x1 in [(-0.5, awake[0] - 0.5), (awake[1] - 0.5, 23.5)]:      # hours you cannot go out: greyed out
         if x1 > x0:
@@ -141,7 +141,7 @@ with tab_when:
     heat = grid.pivot(index="month_of_year", columns="hour_of_day", values="index_pct")
     fig = px.imshow(heat.values, x=[f"{h:02d}" for h in heat.columns], y=[MONTHS[m - 1] for m in heat.index],
                     color_continuous_scale="RdYlGn_r", aspect="auto",
-                    labels={"x": "hour (start)", "y": "", "color": "% of WHO"})
+                    labels={"x": "hour of the day (13 = 13:00-14:00)", "y": "", "color": "% of WHO"})
     st.plotly_chart(fig, width="stretch")
 
 # ---------- WHERE ----------
