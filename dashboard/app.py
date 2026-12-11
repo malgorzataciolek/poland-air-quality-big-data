@@ -122,7 +122,7 @@ with tab_when:
     st.caption(f"Best / worst {WINDOW} hours = the {WINDOW} hours in a row with the cleanest / dirtiest air, "
                f"looked for only between {awake[0]:02d}:00 and {awake[1]:02d}:00 (change it in the sidebar).")
 
-    st.subheader(f"Hour by hour: {season.lower()}")
+    st.subheader(f"Hour by hour: {season}")
     fig = px.line(profile.sort_values("hour_of_day"), x="hour_of_day", y="index_pct", color="pollutant",
                   labels={"index_pct": "% of WHO guideline", "hour_of_day": "hour of the day (13 = 13:00-14:00)"}, markers=True)
     fig.update_xaxes(tickmode="array", tickvals=list(range(24)), ticktext=[f"{h:02d}" for h in range(24)], range=[-0.5, 23.5])
