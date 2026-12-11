@@ -187,7 +187,7 @@ with tab_where:
 # ---------- WEATHER ----------
 with tab_weather:
     st.subheader("Which winter days are smoggy?")
-    st.caption("Warsaw, heating seasons 2019-2023: city mean PM2.5 per day vs weather.")
+    st.caption("Warsaw (2019–2023 heating seasons): Daily city-average PM2.5 vs. weather conditions")
     days = city_days[(city_days["pollutant"] == "PM2.5") & city_days["is_heating_season"] & city_days["avg_temp_c"].notna()].copy()
     days["above WHO"] = days["city_mean"] > days["who_24h"]
     fig = px.scatter(days, x="avg_temp_c", y="city_mean", color="avg_wind_kph", color_continuous_scale="Blues",
@@ -197,7 +197,15 @@ with tab_weather:
     st.plotly_chart(fig, width="stretch")
 
     days["temperature"] = pd.cut(days["avg_temp_c"], [-30, 0, 5, 10, 40], labels=["below 0°C", "0-5°C", "5-10°C", "above 10°C"])
-    days["wind"] = pd.cut(days["avg_wind_kph"], [0, 10, 20, 200], labels=["calm (<10 km/h)", "light (10-20)", "windy (>20)"])
+    days["Wind"] = pd.cut(
+        days["avg_wind_kph"],
+        bins=[0, 10, 20, 200],
+        labels=[
+            "Calm wind (< 10 km/h)",
+            "Light wind (10–20 km/h)",
+            "Windy (> 20 km/h)",
+        ],
+    )
     table = days.pivot_table(index="temperature", columns="wind", values="above WHO", aggfunc="mean", observed=False).mul(100).round(0)
     table.index, table.columns = table.index.astype(str), table.columns.astype(str)
     st.write("**Share of days above the WHO PM2.5 guideline (%)**")
