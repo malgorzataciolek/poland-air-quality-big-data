@@ -1,0 +1,36 @@
+# Poland Air Quality — Big Data Analytics project
+
+Big Data Analytics, University of Warsaw, winter semester 2026/2027.
+
+## Dataset
+
+[Poland Air Quality Dataset (2017-2023) + weather](https://www.kaggle.com/datasets/wisekinder/poland-air-quality-monitoring-dataset-2017-2023) on Kaggle. Licence: Apache 2.0. The measurements come from GIOŚ, the Polish Chief Inspectorate of Environmental Protection.
+
+| Part | Files | Size | Format |
+|---|---|---|---|
+| Yearly measurements `2017/` … `2023/` | 203 | ~420 MB | Wide CSV: `Time` + one column per station (`<StationCode>-<Pollutant>-<1g/24g>`) |
+| `joint_data_2017-2023/` | 34 | ~500 MB | The same data, years concatenated per pollutant. Duplicates the yearly files: load only one of the two |
+| `stations_metadata.csv` | 1 | 0.2 MB | Station code, old code, start/end dates, type (traffic/background/industrial), area, voivodeship, city, lat/long. `;`-separated |
+| `stations_metadata2.csv` | 1 | 1 MB | Measurement positions: station × pollutant × averaging period, start/end dates |
+| `weather_history_day_poland(Warsaw, Cracow).csv` | 1 | 3.16 GB | Daily weather per postal code, Warsaw and Kraków only (temperature, humidity, pressure, wind, precipitation, ...) |
+
+`1g` = hourly average, `24g` = daily average.
+
+## Architecture (as in classes 2-5)
+
+```
+Kaggle files -> UC Volume (raw, by year) -> BRONZE (1:1 + source_file, loaded_at)
+             -> SILVER (unpivoted to long format, typed, deduplicated, unified codes)
+             -> GOLD (star schema) -> metric view (semantic layer) -> Genie + dashboard -> recommendation
+```
+
+Planned gold model:
+
+- `fact_measurement`: one row per station × pollutant × hour (or day)
+- `dim_station`: city, voivodeship, station type, area, lat/long
+- `dim_pollutant`: code, name, unit, WHO/EU limit values
+- `dim_date` (+ hour), `fact_weather_daily` (Warsaw, Kraków)
+
+## Team
+
+Małgorzata Ciołek, Marta, Michał.
