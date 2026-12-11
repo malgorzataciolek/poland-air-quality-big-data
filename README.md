@@ -48,6 +48,14 @@ Not in silver, on purpose: deposition files (monthly, different measurement) and
 
 First result (test question): average number of PM10 smog days (daily mean > 50 ug/m3) per station in the heating season fell in **Kraków from 79.5 (2017/18) to 25.7 (2022/23)** and in **Warsaw from 43.0 to 8.5**.
 
+## Semantic layer (as in class 5)
+
+- `semantic/metrics.yaml`: business definitions written once (smog day, typical level, WHO exceedance, active station, last heating season), same structure as a Databricks metric view.
+- `semantic/benchmark.yaml`: 10 business questions with ground-truth SQL.
+- BigQuery views `semantic.station_days`, `semantic.city_days`, `semantic.station_hours`, `semantic.station_years`.
+- Check: answering the benchmark through the semantic layer reproduces **10 of 10** ground truths.
+- AI analyst (Gemini on Vertex AI), baseline vs semantic layer: prepared, not run yet.
+
 ## How to run
 
 1. `gcloud auth application-default login`
@@ -69,6 +77,7 @@ The notebooks follow the class notebooks (Class 4: Spark, silver and gold; Class
 | `notebooks/01_bronze.ipynb` | Kaggle -> bucket -> bronze tables | Python + PySpark |
 | `notebooks/02_silver.ipynb` | bronze -> silver (wide -> long, types, station codes) | PySpark + Spark SQL |
 | `notebooks/03_gold.ipynb` | silver -> gold star schema | SQL (BigQuery) |
+| `notebooks/04_semantic_layer.ipynb` | semantic views + metric definitions + AI analyst benchmark | SQL + Python |
 
 ```
 Kaggle files -> GCS bucket (raw_files/measurements/year=YYYY/) -> BRONZE (1:1 + source_file, loaded_at)

@@ -6,3 +6,5 @@ pandas
 db-dtypes
 ipykernel
 bigquery-magics           # %%bigquery cells, like %sql in Databricks
+pyyaml
+google-genai              # AI analyst (Gemini on Vertex AI), notebook 04

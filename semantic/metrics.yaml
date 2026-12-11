@@ -1,0 +1,82 @@
+# Semantic layer: business definitions written once, used everywhere.
+# Same structure as the metric view in class 5 (source, dimensions, measures), for BigQuery.
+# Sources are the semantic views built in notebooks/04_semantic_layer.ipynb on top of gold.
+version: 0.1
+
+sources:
+  station_days:
+    table: semantic.station_days
+    grain: one row per station, pollutant and valid day (24h sample, or at least 18 hourly values)
+  city_days:
+    table: semantic.city_days
+    grain: one row per city, pollutant and day; city_mean = mean of the daily means of the city's stations
+  station_hours:
+    table: semantic.station_hours
+    grain: one row per station, pollutant and hour (1-hour averages only)
+  station_years:
+    table: semantic.station_years
+    grain: one row per station, pollutant and year; valid_days = number of valid days
+
+dimensions:
+  - name: City
+    expr: city
+  - name: Voivodeship
+    expr: voivodeship
+    description: lower case, e.g. mazowieckie, małopolskie
+  - name: Station type
+    expr: station_type
+    description: background, traffic or industrial
+  - name: Pollutant
+    expr: pollutant
+    description: e.g. PM10, PM2.5, NO2, O3, BaP(PM10)
+  - name: Year
+    expr: year
+  - name: Month
+    expr: month
+    description: text 'YYYY-MM'
+  - name: Heating season
+    expr: heating_season
+    description: October to March, written '2022/23' for Oct 2022 - Mar 2023. Empty from April to September.
+  - name: Hour of day
+    expr: hour_of_day
+    description: hour the 1-hour averaging started, 0-23 (station_hours only)
+
+measures:
+  - name: Smog days
+    source: city_days
+    expr: COUNTIF(pollutant = 'PM10' AND city_mean > eu_24h)
+    description: days on which the city's mean daily PM10 is above the EU daily limit of 50 ug/m3. Counted per city, not per station.
+  - name: WHO exceedance days
+    source: city_days
+    expr: COUNTIF(city_mean > who_24h)
+    description: days on which the city's mean daily level is above the WHO 2021 24-hour guideline (PM2.5 15, PM10 45 ug/m3). Filter one pollutant.
+  - name: Average temperature (C)
+    source: city_days
+    expr: ROUND(AVG(avg_temp_c), 1)
+    description: mean daily air temperature of the city, from fact_weather_daily (Warsaw and Kraków regions, 2019 onwards)
+  - name: Typical level
+    source: station_days
+    expr: ROUND(APPROX_QUANTILES(daily_mean, 100)[OFFSET(50)], 1)
+    description: median of the daily means of all stations (station-days), in the pollutant unit. Filter one pollutant.
+  - name: WHO exceedance share (%)
+    source: station_days
+    expr: ROUND(100 * COUNTIF(daily_mean > who_24h) / COUNT(*), 1)
+    description: share of station-days above the WHO 2021 24-hour guideline, in percent. Filter one pollutant.
+  - name: Mean hourly level
+    source: station_hours
+    expr: ROUND(AVG(value), 1)
+    description: mean of 1-hour values, in the pollutant unit. Filter one pollutant.
+  - name: Active stations
+    source: station_years
+    expr: COUNTIF(valid_days >= 274)
+    description: stations with at least 274 valid days in the year (75% coverage). Filter one pollutant and one year.
+
+named_filters:
+  - name: Last heating season
+    expr: heating_season = '2022/23'
+    description: the last complete heating season in the data (the data ends on 2023-12-31)
+  - name: Smog day
+    expr: pollutant = 'PM10' AND city_mean > eu_24h
+    description: city_days only
+  - name: Heating season (all years)
+    expr: is_heating_season
