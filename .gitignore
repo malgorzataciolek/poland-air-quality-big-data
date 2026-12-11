@@ -1,8 +1,9 @@
-# Raw data lives in Databricks volumes, not in git
-data/
+# Raw data lives in the Cloud Storage bucket and BigQuery, not in git (except the small dashboard extracts)
+/data/
 *.zip
 *.csv
 *.parquet
+!dashboard/data/*.parquet
 
 # Credentials
 kaggle.json

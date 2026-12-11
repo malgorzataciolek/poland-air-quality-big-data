@@ -7,3 +7,5 @@ db-dtypes
 ipykernel
 bigquery-magics           # %%bigquery cells, like %sql in Databricks
 pyyaml
+streamlit                 # dashboard (dashboard/requirements.txt has the pinned versions)
+plotly

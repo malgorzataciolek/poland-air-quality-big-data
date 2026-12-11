@@ -56,6 +56,18 @@ One definition per business term, so the paper, the presentation and every analy
 - `semantic/metrics.yaml`: business definitions written once (smog day, typical level, WHO exceedance, active station, last heating season), same structure as a Databricks metric view.
 - BigQuery views `semantic.station_days`, `semantic.city_days`, `semantic.station_hours`, `semantic.station_years`.
 
+## Dashboard: when and where to run and air your flat in Warsaw
+
+`dashboard/app.py` (Streamlit) reads only the small extracts in `dashboard/data/` (261 KB, built by notebook 05), so anyone with the link can open it: no Google Cloud account, no keys, no cost per view.
+
+Run locally: `streamlit run dashboard/app.py`
+
+What it shows (Warsaw, 2017-2023):
+- **When**: best and worst hours per season or month, air quality index = level / WHO 2021 guideline, worst pollutant decides.
+- **Where**: traffic vs background stations, map of stations.
+- **Weather**: share of winter days above the WHO PM2.5 guideline by temperature and wind.
+- **Trend**: smog days per heating season; same stations vs all stations.
+
 ## How to run
 
 1. `gcloud auth application-default login`
@@ -78,6 +90,8 @@ The notebooks follow the class notebooks (Class 4: Spark, silver and gold; Class
 | `notebooks/02_silver.ipynb` | bronze -> silver (wide -> long, types, station codes) | PySpark + Spark SQL |
 | `notebooks/03_gold.ipynb` | silver -> gold star schema | SQL (BigQuery) |
 | `notebooks/04_semantic_layer.ipynb` | semantic views + metric definitions | SQL + Python |
+| `notebooks/05_dashboard_data.ipynb` | small extracts for the dashboard, through the semantic layer | SQL + Python |
+| `dashboard/app.py` | Streamlit dashboard: when and where to run and air your flat in Warsaw | Python |
 
 ```
 Kaggle files -> GCS bucket (raw_files/measurements/year=YYYY/) -> BRONZE (1:1 + source_file, loaded_at)

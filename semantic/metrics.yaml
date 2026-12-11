@@ -37,6 +37,11 @@ dimensions:
   - name: Heating season
     expr: heating_season
     description: October to March, written '2022/23' for Oct 2022 - Mar 2023. Empty from April to September.
+  - name: Month of year
+    expr: EXTRACT(MONTH FROM date)
+    description: 1 = January ... 12 = December
+  - name: Station
+    expr: station_code
   - name: Hour of day
     expr: hour_of_day
     description: hour the 1-hour averaging started, 0-23 (station_hours only)
@@ -66,6 +71,10 @@ measures:
     source: station_hours
     expr: ROUND(AVG(value), 1)
     description: mean of 1-hour values, in the pollutant unit. Filter one pollutant.
+  - name: Hourly values
+    source: station_hours
+    expr: COUNT(*)
+    description: number of 1-hour values behind a mean; use it as a weight when combining means
   - name: Active stations
     source: station_years
     expr: COUNTIF(valid_days >= 274)
