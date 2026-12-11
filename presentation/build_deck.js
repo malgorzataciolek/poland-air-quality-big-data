@@ -15,16 +15,22 @@ const URL = "https://warszawa-bieganie.streamlit.app";
 
 const THEME = {
   name: "Warsaw Air",
-  headFontFace: "Calibri",
-  bodyFontFace: "Calibri",
+  headFontFace: "Segoe UI",
+  bodyFontFace: "Segoe UI",
   colors: {
-    dk1: "1B2A3A", lt1: "FFFFFF", dk2: "2B3F52", lt2: "EEF3F7",
-    accent1: "1F5FA8", accent2: "E08A1E", accent3: "4C9F70", accent4: "D1495B",
-    accent5: "B07A47", accent6: "D4A93C", hlink: "1F5FA8", folHlink: "6D7F91",
+    dk1: "0F172A", lt1: "FFFFFF", dk2: "475569", lt2: "F1F5F9",
+    accent1: "0284C7", accent2: "F59E0B", accent3: "10B981", accent4: "F43F5E",
+    accent5: "6366F1", accent6: "14B8A6", hlink: "0284C7", folHlink: "64748B",
   },
 };
 const HEX = THEME.colors;
-const SILVER = "9AA6B2", MUTED = "5E6E7E", GRID = "D9E1E8";
+const BRONZE = "C2773E", SILVER = "64748B", GOLD = "CA9A06", MUTED = "94A3B8", GRID = "E2E8F0";
+
+// gradient backgrounds (pptxgenjs has no gradient fills): sky to indigo
+async function gradient(from, to) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${from}"/><stop offset="1" stop-color="#${to}"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g)"/></svg>`;
+  return "image/png;base64," + (await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64");
+}
 
 async function icon(Icon, color = "FFFFFF") {
   const svg = ReactDOMServer.renderToStaticMarkup(React.createElement(Icon, { color: "#" + color, size: 256 }));
@@ -41,28 +47,27 @@ async function icon(Icon, color = "FFFFFF") {
 
   // ---------- layouts ----------
   pres.defineSlideMaster({
-    title: "TITLE_DARK", background: { color: C.text1 },
+    title: "TITLE_DARK", background: { data: await gradient("0369A1", "4338CA") },
     objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.3, w: 8.2, h: 1.9, fontSize: 44, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } }],
   });
   pres.defineSlideMaster({
     title: "CONTENT", background: { color: C.background1 },
     objects: [
       { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 0.8, fontSize: 32, bold: true, color: C.text1, valign: "middle", align: "left", margin: 0 }, text: "" } },
-      { text: { text: "Run and air smart in Warsaw  ·  Big Data Analytics 2026/27", options: { x: 0.6, y: 7.0, w: 8, h: 0.3, fontSize: 10, color: C.text2, margin: 0 } } },
     ],
-    slideNumber: { x: 12.3, y: 7.0, w: 0.45, h: 0.3, fontSize: 10, color: C.text2, align: "right" },
+    slideNumber: { x: 12.3, y: 7.0, w: 0.45, h: 0.3, fontSize: 10, color: "94A3B8", align: "right" },
   });
   pres.defineSlideMaster({
-    title: "CONTENT_DARK", background: { color: C.text1 },
+    title: "CONTENT_DARK", background: { data: await gradient("0369A1", "4338CA") },
     objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 0.8, fontSize: 32, bold: true, color: C.background1, valign: "middle", align: "left", margin: 0 }, text: "" } }],
-    slideNumber: { x: 12.3, y: 7.0, w: 0.45, h: 0.3, fontSize: 10, color: C.background2, align: "right" },
+    slideNumber: { x: 12.3, y: 7.0, w: 0.45, h: 0.3, fontSize: 10, color: C.background1, align: "right" },
   });
 
   const ic = {
     wind: await icon(fa.FaWind), sun: await icon(fa.FaSun), tree: await icon(fa.FaTree), run: await icon(fa.FaRunning),
     tower: await icon(fa.FaBroadcastTower), pin: await icon(fa.FaMapMarkerAlt), cloud: await icon(fa.FaCloudSun),
     db: await icon(fa.FaDatabase), layers: await icon(fa.FaLayerGroup), check: await icon(fa.FaCheckCircle), coins: await icon(fa.FaCoins),
-    windBig: await icon(fa.FaWind, HEX.lt2),
+    windBig: await icon(fa.FaWind, "FFFFFF"),
   };
   const circleIcon = (slide, img, x, y, d, fill, name) => {
     slide.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: fill }, line: { color: fill }, objectName: name + " circle" });
@@ -72,13 +77,11 @@ async function icon(Icon, color = "FFFFFF") {
   // ---------- 1. title ----------
   pres.addSection({ title: "Opening" });
   let s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Opening" });
-  s.addText("BIG DATA ANALYTICS  ·  UNIVERSITY OF WARSAW  ·  2026/27", { x: 0.8, y: 1.55, w: 8.5, h: 0.4, fontSize: 13, color: C.accent2, bold: true, charSpacing: 2, margin: 0, isTextBox: true, objectName: "course" });
-  s.addText([{ text: "When to run and air your flat", options: { breakLine: true } }, { text: "in Warsaw" }], { placeholder: "title" });
-  s.addText("58.7 million air quality measurements from 2017 to 2023", { x: 0.8, y: 4.35, w: 8.2, h: 0.5, fontSize: 20, color: C.background2, margin: 0, isTextBox: true, objectName: "subtitle" });
-  s.addText("[Team names]", { x: 0.8, y: 5.6, w: 8.2, h: 0.4, fontSize: 14, color: C.background2, margin: 0, isTextBox: true, objectName: "team" });
-  s.addShape(pres.shapes.OVAL, { x: 9.55, y: 1.65, w: 3.2, h: 3.2, fill: { color: C.text2 }, line: { color: C.text2 }, objectName: "wind circle" });
+  s.addText([{ text: "When to run and air", options: { breakLine: true } }, { text: "your flat in Warsaw" }], { placeholder: "title" });
+  s.addText("58.7 million air quality measurements from 2017 to 2023", { x: 0.8, y: 4.35, w: 8.2, h: 0.5, fontSize: 20, color: "E0F2FE", margin: 0, isTextBox: true, objectName: "subtitle" });
+  s.addShape(pres.shapes.OVAL, { x: 9.55, y: 1.65, w: 3.2, h: 3.2, fill: { color: C.background1, transparency: 82 }, line: { color: C.background1, transparency: 60, width: 1.5 }, objectName: "wind circle" });
   s.addImage({ data: ic.windBig, x: 10.25, y: 2.35, w: 1.8, h: 1.8, objectName: "wind icon", altText: "wind" });
-  s.addNotes("We are [names]. Every student in Warsaw decides every day when to go for a run and when to open the window. We used seven years of official air quality data to answer that question.");
+  s.addNotes("Every student in Warsaw decides every day when to go for a run and when to open the window. We used seven years of official air quality data to answer that question.");
 
   // ---------- 2. data sources ----------
   pres.addSection({ title: "Data and pipeline" });
@@ -89,12 +92,12 @@ async function icon(Icon, color = "FFFFFF") {
   s.addImage({ path: MAP, x: 0.6 + (5.3 - mapW) / 2, y: 1.3, w: mapW, h: mapH, objectName: "station map", altText: "Map of Polish air quality stations, Warsaw highlighted" });
   s.addText([
     { text: `${data.stations_total} stations measured in 2017 to 2023, `, options: { color: C.text2 } },
-    { text: `${data.stations_warsaw} of them in Warsaw`, options: { color: C.accent2, bold: true } },
+    { text: `${data.stations_warsaw} of them in Warsaw`, options: { color: C.accent1, bold: true } },
   ], { x: 0.6, y: 6.15, w: 5.3, h: 0.35, fontSize: 12, align: "center", margin: 0, isTextBox: true, objectName: "map caption" });
   const sources = [
     [ic.tower, C.accent1, "GIOŚ measurements", "207 yearly files, 60 pollutants, hourly and daily averages, 2017 to 2023"],
-    [ic.pin, C.accent2, "Station list", "1,116 stations with type, location and 296 old station codes"],
-    [ic.cloud, C.accent3, "Daily weather", "138 places around Warsaw and Kraków, 10.7 million rows, 2019 to 2024"],
+    [ic.pin, C.accent5, "Station list", "1,116 stations with type, location and 296 old station codes"],
+    [ic.cloud, C.accent6, "Daily weather", "138 places around Warsaw and Kraków, 10.7 million rows, 2019 to 2024"],
   ];
   sources.forEach(([img, col, head, body], i) => {
     const y = 1.35 + i * 1.6;
@@ -111,7 +114,7 @@ async function icon(Icon, color = "FFFFFF") {
   s.addText("From raw files to answers", { placeholder: "title" });
   const zone = (text, x, w) => s.addText(text, { x, y: 1.3, w, h: 0.3, fontSize: 12, bold: true, color: C.text2, charSpacing: 1.5, margin: 0, isTextBox: true, objectName: text + " zone" });
   zone("SOURCES", 0.6, 1.8); zone("GOOGLE CLOUD: BUCKET, SPARK AND BIGQUERY", 2.9, 7.3); zone("CONSUMPTION", 10.7, 2.03);
-  const arrow = (x1, x2, y, name) => s.addShape(pres.shapes.LINE, { x: x1, y, w: x2 - x1, h: 0, line: { color: MUTED, width: 1.5, endArrowType: "triangle" }, objectName: name });
+  const arrow = (x1, x2, y, name) => s.addShape(pres.shapes.LINE, { x: x1, y, w: x2 - x1, h: 0, line: { color: MUTED, width: 1.75, endArrowType: "triangle" }, objectName: name });
   const card = (x, w, y, h, head, headFill, headText, lines, name) => {
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.1, fill: { color: C.background2 }, line: { color: GRID, width: 0.75 }, objectName: name + " card" });
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h: 0.55, rectRadius: 0.1, fill: { color: headFill }, line: { color: headFill }, objectName: name + " header" });
@@ -119,16 +122,16 @@ async function icon(Icon, color = "FFFFFF") {
     s.addText(lines, { x: x + 0.12, y: y + 0.65, w: w - 0.24, h: h - 0.75, fontSize: 14, color: C.text1, valign: "top", margin: 0, paraSpaceAfter: 5, isTextBox: true, objectName: name + " text" });
   };
   const L = (text, o = {}) => ({ text, options: { breakLine: true, ...o } });
-  card(0.6, 1.8, 1.7, 3.0, "Kaggle files", C.text2, C.background1, [
+  card(0.6, 1.8, 1.7, 3.0, "Kaggle files", C.text1, C.background1, [
     L("210 CSV files", { bold: true }), L("3.6 GB"), L("wide tables, one column per station", { color: C.text2 }), { text: "Python streams them into the bucket, by year", options: { color: C.text2, italic: true } }], "sources");
   arrow(2.45, 2.85, 3.2, "arrow to bronze");
-  card(2.9, 2.2, 1.7, 3.0, "Bronze", C.accent5, C.background1, [
+  card(2.9, 2.2, 1.7, 3.0, "Bronze", BRONZE, C.background1, [
     L("raw lines, stations, weather", { color: C.text2 }), L("726,927 lines", { bold: true, fontSize: 15 }), { text: "as it arrived, plus source file and load time", options: { italic: true, color: C.text2 } }], "bronze");
   arrow(5.12, 5.38, 3.2, "arrow to silver");
-  card(5.4, 2.2, 1.7, 3.0, "Silver", SILVER, C.text1, [
+  card(5.4, 2.2, 1.7, 3.0, "Silver", SILVER, C.background1, [
     L("measurements, stations, weather", { color: C.text2 }), L("58.7 M rows", { bold: true, fontSize: 15 }), { text: "long format, real types, one code per station, partitioned by month", options: { italic: true, color: C.text2 } }], "silver");
   arrow(7.62, 7.88, 3.2, "arrow to gold");
-  card(7.9, 2.3, 1.7, 3.0, "Gold", C.accent6, C.text1, [
+  card(7.9, 2.3, 1.7, 3.0, "Gold", GOLD, C.background1, [
     L("facts and dimensions", { color: C.text2 }), L("star schema", { bold: true, fontSize: 15 }), { text: "4.1 M station days with WHO and EU norms and heating season", options: { italic: true, color: C.text2 } }], "gold");
   arrow(10.25, 10.65, 3.2, "arrow to dashboard");
   card(10.7, 2.03, 1.7, 1.4, "Dashboard", C.accent1, C.background1, [{ text: "Streamlit, public link", options: { color: C.text2 } }], "dashboard");
@@ -172,7 +175,7 @@ async function icon(Icon, color = "FFFFFF") {
     { name: "summer, busy roads", labels: hours, values: H.summer_traffic },
     { name: "WHO guideline", labels: hours, values: hours.map(() => 100) },
   ], {
-    x: 0.5, y: 1.3, w: 8.9, h: 5.4, chartColors: [HEX.accent1, "8FB3DD", HEX.accent2, "F2C185", "9AA5B1"],
+    x: 0.5, y: 1.3, w: 8.9, h: 5.4, chartColors: [HEX.accent1, "7DD3FC", HEX.accent2, "FCD34D", "94A3B8"],
     lineSize: 2.5, lineDataSymbol: "none", showLegend: true, legendPos: "b", legendFontSize: 12, legendFontFace: "+mn-lt", legendColor: HEX.dk2,
     catAxisLabelColor: HEX.dk2, valAxisLabelColor: HEX.dk2, catAxisLabelFontSize: 11, valAxisLabelFontSize: 11, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
     valGridLine: { color: GRID, size: 0.75 }, catGridLine: { style: "none" }, valAxisMinVal: 0, valAxisMaxVal: 250, valAxisMajorUnit: 50,
@@ -218,19 +221,19 @@ async function icon(Icon, color = "FFFFFF") {
   pres.addSection({ title: "Recommendation" });
   s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "Recommendation" });
   s.addText("What we recommend", { placeholder: "title" });
-  s.addText("We found evening smog, traffic peaks and calm day spikes, so we recommend:", { x: 0.6, y: 1.3, w: 12.1, h: 0.5, fontSize: 18, color: C.background2, margin: 0, isTextBox: true, objectName: "lead" });
+  s.addText("We found evening smog, traffic peaks and calm day spikes, so we recommend:", { x: 0.6, y: 1.3, w: 12.1, h: 0.5, fontSize: 18, color: "E0F2FE", margin: 0, isTextBox: true, objectName: "lead" });
   const recs = [
-    [ic.sun, C.accent2, "Go out at midday in winter", "13:00 to 15:00 is the cleanest window, after 19:00 the worst"],
-    [ic.tree, C.accent3, "Choose parks over main roads", "half the NO2 of busy streets"],
-    [ic.wind, C.accent1, "On calm cold days train indoors", "9 in 10 calm winter days break the WHO PM2.5 guideline"],
-    [ic.run, C.accent4, "Run in the morning in summer", "08:00 to 10:00 is the cleanest, traffic peaks in the evening"],
+    [await icon(fa.FaSun, HEX.accent2), C.background1, "Go out at midday in winter", "13:00 to 15:00 is the cleanest window, after 19:00 the worst"],
+    [await icon(fa.FaTree, HEX.accent3), C.background1, "Choose parks over main roads", "half the NO2 of busy streets"],
+    [await icon(fa.FaWind, HEX.accent1), C.background1, "Train indoors on calm days", "9 in 10 calm winter days break the WHO PM2.5 guideline"],
+    [await icon(fa.FaRunning, HEX.accent4), C.background1, "Run in the morning in summer", "08:00 to 10:00 is the cleanest, traffic peaks in the evening"],
   ];
   recs.forEach(([img, col, head, body], i) => {
     const x = 0.6 + (i % 2) * 6.25, y = 2.15 + Math.floor(i / 2) * 2.25;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 5.85, h: 1.95, rectRadius: 0.12, fill: { color: C.text2 }, line: { color: C.text2 }, objectName: head + " card" });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 5.85, h: 1.95, rectRadius: 0.12, fill: { color: C.background1, transparency: 86 }, line: { color: C.background1, transparency: 70, width: 1 }, objectName: head + " card" });
     circleIcon(s, img, x + 0.3, y + 0.55, 0.85, col, head);
     s.addText(head, { x: x + 1.4, y: y + 0.35, w: 4.25, h: 0.55, fontSize: 21, bold: true, color: C.background1, margin: 0, isTextBox: true, objectName: head + " title" });
-    s.addText(body, { x: x + 1.4, y: y + 0.95, w: 4.25, h: 0.8, fontSize: 15, color: C.background2, valign: "top", margin: 0, isTextBox: true, objectName: head + " text" });
+    s.addText(body, { x: x + 1.4, y: y + 0.95, w: 4.25, h: 0.8, fontSize: 15, color: "E0F2FE", valign: "top", margin: 0, isTextBox: true, objectName: head + " text" });
   });
   s.addNotes("So our recommendation for students: in winter go out around midday, never in the evening. Pick parks over main roads. On calm, cold days move the workout indoors. In summer run in the morning.");
 
