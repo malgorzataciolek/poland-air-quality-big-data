@@ -80,7 +80,7 @@ place = st.sidebar.radio("Where do you run / live?", list(STATION_TYPES))
 chosen = st.sidebar.multiselect("Pollutants", POLLUTANTS, default=POLLUTANTS,
                                 help="PM2.5 and PM10: dust, mostly from heating and traffic. NO2: traffic. O3: ozone, from sunlight.")
 years = st.sidebar.slider("Years", 2017, 2023, (2019, 2023))
-awake = st.sidebar.slider("Hours you could go out", 0, 24, (6, 22), help="Best and worst hours are picked only from this range")
+awake = st.sidebar.slider("Hours you can go out", 0, 24, (6, 22), help="Best and worst hours are picked only from this range")
 st.sidebar.caption("Data: GIOŚ measurements 2017-2023 (58.7 million values), weather 2019-2023. "
                    "Patterns from past years, not today's air: before a run on a cold, windless winter day check the GIOŚ app.")
 
