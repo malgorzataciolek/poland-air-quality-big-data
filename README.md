@@ -12,9 +12,24 @@ Big Data Analytics, University of Warsaw, winter semester 2026/2027.
 | `joint_data_2017-2023/` | 34 | ~500 MB | The same data, years concatenated per pollutant. Duplicates the yearly files: load only one of the two |
 | `stations_metadata.csv` | 1 | 0.2 MB | Station code, old code, start/end dates, type (traffic/background/industrial), area, voivodeship, city, lat/long. `;`-separated |
 | `stations_metadata2.csv` | 1 | 1 MB | Measurement positions: station × pollutant × averaging period, start/end dates |
-| `weather_history_day_poland(Warsaw, Cracow).csv` | 1 | 3.16 GB | Daily weather per postal code, Warsaw and Kraków only (temperature, humidity, pressure, wind, precipitation, ...) |
+| `weather_history_day_poland(Warsaw, Cracow).csv` | 1 | 3.16 GB | Daily weather per postal code in 138 places around Warsaw and Kraków, **2019-01-01 to 2024-08-20** (no 2017-2018), 10.7 M rows (temperature, humidity, pressure, wind, precipitation, ...) |
 
 `1g` = hourly average, `24g` = daily average.
+
+## Bronze (loaded 2026-12-11)
+
+| Table | Rows |
+|---|---|
+| `bronze.raw_measurement_lines` | 726,927 lines from 207 yearly files |
+| `bronze.raw_stations` | 1,116 |
+| `bronze.raw_measurement_positions` | 5,648 |
+| `bronze.raw_weather_daily` | 10,719,154 |
+
+## How to run
+
+1. `gcloud auth application-default login`
+2. `python -m venv .venv` and `.venv\Scripts\pip install -r requirements.txt`
+3. Open the notebooks in VS Code with the `.venv` kernel and run them in order. The first Spark start asks once for Dataproc permission (see the setup cell).
 
 ## Architecture (as in classes 2-5): local + Google Cloud
 
@@ -29,6 +44,7 @@ The notebooks follow the class notebooks (Class 4: Spark, silver and gold; Class
 | Notebook | Layer | Engine |
 |---|---|---|
 | `notebooks/01_bronze.ipynb` | Kaggle -> bucket -> bronze tables | Python + PySpark |
+| `notebooks/02_silver.ipynb` | bronze -> silver (wide -> long, types, station codes) | PySpark + Spark SQL |
 
 ```
 Kaggle files -> GCS bucket (raw_files/measurements/year=YYYY/) -> BRONZE (1:1 + source_file, loaded_at)
@@ -41,4 +57,4 @@ Planned gold model:
 - `fact_measurement`: one row per station × pollutant × hour (or day)
 - `dim_station`: city, voivodeship, station type, area, lat/long
 - `dim_pollutant`: code, name, unit, WHO/EU limit values
-- `dim_date` (+ hour), `fact_weather_daily` (Warsaw, Kraków)
+- `dim_date` (+ hour), `fact_weather_daily` (around Warsaw and Kraków, 2019 onwards)

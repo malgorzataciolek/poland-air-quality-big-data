@@ -1,0 +1,7 @@
+requests
+google-cloud-storage
+google-cloud-bigquery
+dataproc-spark-connect   # Spark runs on Dataproc Serverless: no Java on the laptop
+pandas
+db-dtypes
+ipykernel
