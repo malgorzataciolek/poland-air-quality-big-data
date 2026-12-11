@@ -91,8 +91,9 @@ station_type = STATION_TYPES[place]
 months = SEASONS[season]
 base = with_ozone(hourly[hourly["year"].between(*years) & hourly["pollutant"].isin(chosen)], station_type)
 
-st.title("Where to Run and When to Air Out Your Apartment")
-st.caption("Air quality index shows pollutant levels as a percentage of WHO 2021 daily guidelines (8-hour for ozone) — 100% means reaching the recommended limit")
+st.title("Where to Run and When to Air Out Your Apartment in Warsaw")
+st.caption("Air quality index shows pollutant levels as a percentage of WHO 2021 daily guidelines (8-hour for ozone) — 100% means reaching the recommended limit. "
+           "Each hour is rated by its worst pollutant.")
 
 tab_when, tab_where, tab_weather, tab_trend, tab_about = st.tabs(
     ["⏰ When", "📍 Where", "🌡️ Weather", "📉 Is it getting better?", "ℹ️ About"])
@@ -117,11 +118,8 @@ with tab_when:
     worst_pollutant = in_range.loc[in_range["index_pct"].idxmax(), "pollutant"]
     c3.metric("Main problem", worst_pollutant, help="The pollutant with the highest index in the worst hour")
 
-    st.caption(
-    f"Best / worst {WINDOW} hours show the cleanest and most polluted consecutive "
-    f"{WINDOW}-hour windows between {awake[0]:02d}:00 and {awake[1]:02d}:00 "
-    f"(adjustable in the sidebar)."
-    )
+    st.caption(f"Best / worst {WINDOW} hours show the cleanest and most polluted consecutive "
+               f"{WINDOW}-hour windows between {awake[0]:02d}:00 and {awake[1]:02d}:00 (adjustable in the sidebar).")
 
     st.subheader(f"Hour by hour: {season}")
     fig = px.line(profile.sort_values("hour_of_day"), x="hour_of_day", y="index_pct", color="pollutant",
