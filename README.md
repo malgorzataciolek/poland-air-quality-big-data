@@ -35,6 +35,19 @@ Big Data Analytics, University of Warsaw, winter semester 2026/2027.
 
 Not in silver, on purpose: deposition files (monthly, different measurement) and `2021_BaP(PM10)_24g.csv` / `2023_Depozycja_1m.csv`, whose headers have no station codes. 3 station codes measure but are missing in the GIOŚ station list.
 
+## Gold (built 2026-12-11): star schema
+
+| Table | Rows | Notes |
+|---|---|---|
+| `gold.fact_measurement` | 58,669,052 | partitioned by month, clustered by pollutant, averaging, station |
+| `gold.fact_daily_air_quality` | 4,093,620 | valid day = 24h sample or >= 18 hourly values |
+| `gold.fact_weather_daily` | 284,142 | mean over postal codes per place |
+| `gold.dim_station` | 1,118 | incl. 3 stations missing in the GIOŚ list; `weather_place` for the Warsaw and Kraków regions |
+| `gold.dim_pollutant` | 60 | units, WHO 2021 and EU norms |
+| `gold.dim_date` | 2,789 | incl. heating season (Oct-Mar) |
+
+First result (test question): average number of PM10 smog days (daily mean > 50 ug/m3) per station in the heating season fell in **Kraków from 79.5 (2017/18) to 25.7 (2022/23)** and in **Warsaw from 43.0 to 8.5**.
+
 ## How to run
 
 1. `gcloud auth application-default login`
