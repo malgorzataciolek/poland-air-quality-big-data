@@ -43,8 +43,11 @@ hourly, city_days, stations, station_years, pollutants = load()
 WHO = pollutants["who_24h"].fillna(pollutants["who_8h"]).to_dict()
 
 
-def hour_label(h):
-    return f"{int(h):02d}:00-{(int(h) + 1) % 24:02d}:00"
+WINDOW = 2   # hours: about the time of a run
+
+
+def window_label(start):
+    return f"{int(start):02d}:00-{(int(start) + WINDOW) % 24:02d}:00"
 
 
 def weighted_profile(df, by):
@@ -101,18 +104,23 @@ with tab_when:
     profile = weighted_profile(base[base["month_of_year"].isin(months)], ["pollutant", "hour_of_day"])
     profile["index_pct"] = 100 * profile["level"] / profile["pollutant"].map(WHO)
     worst = profile.groupby("hour_of_day", as_index=False)["index_pct"].max()      # the worst pollutant decides
-    worst = worst[worst["hour_of_day"].between(awake[0], awake[1] - 1)]
-    best3, worst3 = worst.nsmallest(3, "index_pct"), worst.nlargest(3, "index_pct")
+    worst = worst[worst["hour_of_day"].between(awake[0], awake[1] - 1)].set_index("hour_of_day")["index_pct"]
+    # Windows of WINDOW hours in a row inside the chosen range, scored by their mean index
+    windows = {h: worst.loc[h:h + WINDOW - 1].mean() for h in worst.index if h + WINDOW - 1 in worst.index}
 
     c1, c2, c3 = st.columns(3)
-    c1.metric("Best hours", ", ".join(hour_label(h) for h in sorted(best3["hour_of_day"])))
-    c2.metric("Worst hours", ", ".join(hour_label(h) for h in sorted(worst3["hour_of_day"])))
+    if windows:
+        best_start, worst_start = min(windows, key=windows.get), max(windows, key=windows.get)
+        c1.metric(f"Best {WINDOW} hours", window_label(best_start), f"{windows[best_start]:.0f}% of WHO", delta_color="off")
+        c2.metric(f"Worst {WINDOW} hours", window_label(worst_start), f"{windows[worst_start]:.0f}% of WHO", delta_color="off")
+    else:
+        c1.info(f"Choose at least {WINDOW} hours in the sidebar.")
     in_range = profile[profile["hour_of_day"].between(awake[0], awake[1] - 1)]
     worst_pollutant = in_range.loc[in_range["index_pct"].idxmax(), "pollutant"]
     c3.metric("Main problem", worst_pollutant, help="The pollutant with the highest index in the worst hour")
 
-    st.caption(f"Best and worst hours are picked between {awake[0]:02d}:00 and {awake[1]:02d}:00 (sidebar). "
-               "Hours start when the hourly mean starts: 13 = 13:00-14:00.")
+    st.caption(f"The cleanest and the dirtiest {WINDOW} hours in a row between {awake[0]:02d}:00 and {awake[1]:02d}:00 "
+               "(sidebar), for the chosen months and place. On the chart below, 13 = 13:00-14:00.")
 
     st.subheader(f"Hour by hour: {season.lower()}")
     fig = px.line(profile.sort_values("hour_of_day"), x="hour_of_day", y="index_pct", color="pollutant",
