@@ -81,8 +81,7 @@ chosen = st.sidebar.multiselect("Pollutants", POLLUTANTS, default=POLLUTANTS,
                                 help="PM2.5 and PM10: dust, mostly from heating and traffic. NO2: traffic. O3: ozone, from sunlight.")
 years = st.sidebar.slider("Years", 2017, 2023, (2019, 2023))
 awake = st.sidebar.slider("Hours you can go out", 0, 24, (6, 22), help="Best and worst hours are picked only from this range")
-st.sidebar.caption("Data: GIOŚ measurements 2017-2023 (58.7 million values), weather 2019-2023. "
-                   "Patterns from past years, not today's air: before a run on a cold, windless winter day check the GIOŚ app.")
+st.sidebar.caption("Data: GIOŚ air quality measurements (2017–2023; 58.7M readings) and weather records (2019–2023). These show historical patterns, not real-time air quality — check the GIOŚ app before heading out for a run on cold, windless winter days.")
 
 if not chosen:
     st.warning("Choose at least one pollutant.")
@@ -224,8 +223,7 @@ with tab_trend:
     st.plotly_chart(fig, width="stretch")
 
     st.subheader("Same stations or all stations?")
-    st.caption("New stations open every year. To see a real change, compare stations that measured in every year "
-               "(at least 274 valid days a year) with all stations.")
+    st.caption("New stations open every year. To see true trends, compare stations active every year (at least 274 valid days/year) against all stations.")
     trend_pollutant = st.selectbox("Pollutant", POLLUTANTS, key="trend")
     sy = station_years[station_years["pollutant"] == trend_pollutant]
     full = sy[sy["valid_days"] >= 274].groupby("station")["year"].nunique()
