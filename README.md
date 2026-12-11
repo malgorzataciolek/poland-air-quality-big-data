@@ -16,10 +16,22 @@ Big Data Analytics, University of Warsaw, winter semester 2026/2027.
 
 `1g` = hourly average, `24g` = daily average.
 
-## Architecture (as in classes 2-5)
+## Architecture (as in classes 2-5): local + Google Cloud
+
+We do **not** use Databricks. The code is Python, SQL and PySpark only:
+
+- **Locally**: the notebooks run on your laptop in VS Code / Jupyter (`.venv`, `pip install -r requirements.txt`). No Java needed.
+- **Google Cloud** (project `big-data-project-517116`, region `europe-central2`, Warsaw) does the heavy work:
+  Cloud Storage bucket for raw files, **BigQuery** for the bronze / silver / gold tables and SQL, and **Dataproc Serverless** for Spark (the notebook connects to it through Spark Connect, so Spark runs in the cloud, not on the laptop).
+
+The notebooks follow the class notebooks (Class 4: Spark, silver and gold; Class 5: semantic layer): same structure, same bronze rules (`source_file`, `loaded_at`), same CHECK cells. Only the platform changed: bucket instead of a Volume, BigQuery instead of Unity Catalog tables.
+
+| Notebook | Layer | Engine |
+|---|---|---|
+| `notebooks/01_bronze.ipynb` | Kaggle -> bucket -> bronze tables | Python + PySpark |
 
 ```
-Kaggle files -> UC Volume (raw, by year) -> BRONZE (1:1 + source_file, loaded_at)
+Kaggle files -> GCS bucket (raw_files/measurements/year=YYYY/) -> BRONZE (1:1 + source_file, loaded_at)
              -> SILVER (unpivoted to long format, typed, deduplicated, unified codes)
              -> GOLD (star schema) -> metric view (semantic layer) -> Genie + dashboard -> recommendation
 ```
@@ -30,7 +42,3 @@ Planned gold model:
 - `dim_station`: city, voivodeship, station type, area, lat/long
 - `dim_pollutant`: code, name, unit, WHO/EU limit values
 - `dim_date` (+ hour), `fact_weather_daily` (Warsaw, Kraków)
-
-## Team
-
-Małgorzata Ciołek, Marta, Michał.
