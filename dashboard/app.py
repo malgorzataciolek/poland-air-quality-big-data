@@ -118,8 +118,11 @@ with tab_when:
     worst_pollutant = in_range.loc[in_range["index_pct"].idxmax(), "pollutant"]
     c3.metric("Main problem", worst_pollutant, help="The pollutant with the highest index in the worst hour")
 
-    st.caption(f"Best / worst {WINDOW} hours = the {WINDOW} hours in a row with the cleanest / dirtiest air, "
-               f"looked for only between {awake[0]:02d}:00 and {awake[1]:02d}:00 (change it in the sidebar).")
+    st.caption(
+    f"Best / worst {WINDOW} hours show the cleanest and most polluted consecutive "
+    f"{WINDOW}-hour windows between {awake[0]:02d}:00 and {awake[1]:02d}:00 "
+    f"(adjustable in the sidebar)."
+    )
 
     st.subheader(f"Hour by hour: {season}")
     fig = px.line(profile.sort_values("hour_of_day"), x="hour_of_day", y="index_pct", color="pollutant",
