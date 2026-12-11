@@ -94,7 +94,7 @@ base = with_ozone(hourly[hourly["year"].between(*years) & hourly["pollutant"].is
 
 st.title("Where to Run and When to Air Out Your Apartment")
 st.caption("Air quality index = pollutant level ÷ WHO 2021 guideline (24-hour; ozone: 8-hour). "
-           "100% = at the guideline. The index of an hour is its worst pollutant.")
+           "100% = at the guideline.")
 
 tab_when, tab_where, tab_weather, tab_trend, tab_about = st.tabs(
     ["⏰ When", "📍 Where", "🌡️ Weather", "📉 Is it getting better?", "ℹ️ About"])
