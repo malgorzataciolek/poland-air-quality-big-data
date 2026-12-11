@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
+import pydeck as pdk
 import streamlit as st
 
 DATA = Path(__file__).parent / "data"
@@ -52,6 +53,13 @@ def weighted_profile(df, by):
     out = df.groupby(by, as_index=False)[["total", "hourly_values"]].sum()
     out["level"] = out["total"] / out["hourly_values"]
     return out.drop(columns="total")
+
+
+def index_color(pct):
+    """Green -> yellow -> red for 50% -> 100% -> 150% of the WHO guideline, as [r, g, b, alpha]."""
+    t = min(max((pct - 50) / 100, 0), 1)
+    r, g = (int(510 * t), 190) if t < 0.5 else (255, int(190 * (2 - 2 * t)))
+    return [min(r, 255), g, 60, 220]
 
 
 def with_ozone(df, station_type):
@@ -103,10 +111,16 @@ with tab_when:
     worst_pollutant = in_range.loc[in_range["index_pct"].idxmax(), "pollutant"]
     c3.metric("Main problem", worst_pollutant, help="The pollutant with the highest index in the worst hour")
 
+    st.caption(f"Best and worst hours are picked between {awake[0]:02d}:00 and {awake[1]:02d}:00 (sidebar). "
+               "Hours start when the hourly mean starts: 13 = 13:00-14:00.")
+
     st.subheader(f"Hour by hour: {season.lower()}")
-    profile["hour"] = profile["hour_of_day"].map(hour_label)
-    fig = px.line(profile.sort_values("hour_of_day"), x="hour", y="index_pct", color="pollutant",
-                  labels={"index_pct": "% of WHO guideline", "hour": ""}, markers=True)
+    fig = px.line(profile.sort_values("hour_of_day"), x="hour_of_day", y="index_pct", color="pollutant",
+                  labels={"index_pct": "% of WHO guideline", "hour_of_day": "hour"}, markers=True)
+    fig.update_xaxes(tickmode="array", tickvals=list(range(24)), ticktext=[f"{h:02d}" for h in range(24)], range=[-0.5, 23.5])
+    for x0, x1 in [(-0.5, awake[0] - 0.5), (awake[1] - 0.5, 23.5)]:      # hours you cannot go out: greyed out
+        if x1 > x0:
+            fig.add_vrect(x0=x0, x1=x1, fillcolor="grey", opacity=0.25, line_width=0)
     fig.add_hline(y=100, line_dash="dot", annotation_text="WHO guideline")
     st.plotly_chart(fig, width="stretch")
 
@@ -115,6 +129,7 @@ with tab_when:
     grid = weighted_profile(base, ["pollutant", "month_of_year", "hour_of_day"])
     grid["index_pct"] = 100 * grid["level"] / grid["pollutant"].map(WHO)
     grid = grid.groupby(["month_of_year", "hour_of_day"], as_index=False)["index_pct"].max()
+    grid = grid[grid["hour_of_day"].between(awake[0], awake[1] - 1)]
     heat = grid.pivot(index="month_of_year", columns="hour_of_day", values="index_pct")
     fig = px.imshow(heat.values, x=[f"{h:02d}" for h in heat.columns], y=[MONTHS[m - 1] for m in heat.index],
                     color_continuous_scale="RdYlGn_r", aspect="auto",
@@ -138,13 +153,17 @@ with tab_where:
     st.subheader("Measuring stations in Warsaw (2021-2023)")
     map_pollutant = st.selectbox("Pollutant on the map", [p for p in POLLUTANTS if p in stations["pollutant"].unique()])
     points = stations[stations["pollutant"] == map_pollutant].copy()
-    points["typical % of WHO"] = (100 * points["typical_level"] / WHO[map_pollutant]).round(0)
-    fig = px.scatter_map(points, lat="latitude", lon="longitude", color="typical % of WHO", size="typical % of WHO",
-                         hover_name="station_name", hover_data={"station_type": True, "typical_level": True,
-                                                                "latitude": False, "longitude": False},
-                         color_continuous_scale="RdYlGn_r", zoom=10, height=500, map_style="carto-positron")
-    st.plotly_chart(fig, width="stretch")
-    st.caption("Typical level = median of the stations' daily means (semantic layer).")
+    points["pct_who"] = (100 * points["typical_level"] / WHO[map_pollutant]).round(0)
+    points["color"] = points["pct_who"].map(index_color)
+    layer = pdk.Layer("ScatterplotLayer", data=points, get_position="[longitude, latitude]", get_fill_color="color",
+                      get_radius=450, radius_min_pixels=7, pickable=True, stroked=True, get_line_color=[40, 40, 40], line_width_min_pixels=1)
+    st.pydeck_chart(pdk.Deck(layers=[layer], map_style=None,
+                             initial_view_state=pdk.ViewState(latitude=52.23, longitude=21.01, zoom=10),
+                             tooltip={"text": "{station_name}\n{station_type} station\ntypical level {typical_level} (" + "{pct_who}% of WHO)"}))
+    st.caption("Colour: green below 75% of the WHO guideline, yellow around 100%, red above 125%. "
+               "Typical level = median of the station's daily means, 2021-2023 (semantic layer).")
+    st.dataframe(points[["station_name", "station_type", "typical_level", "pct_who"]]
+                 .sort_values("pct_who").rename(columns={"pct_who": "% of WHO"}), hide_index=True, width="stretch")
 
 # ---------- WEATHER ----------
 with tab_weather:
