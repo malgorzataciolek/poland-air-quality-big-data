@@ -124,7 +124,7 @@ with tab_when:
 
     st.subheader(f"Hour by hour: {season}")
     fig = px.line(profile.sort_values("hour_of_day"), x="hour_of_day", y="index_pct", color="pollutant",
-                  labels={"index_pct": "% of WHO guideline", "hour_of_day": "hour of the day (13 = 13:00-14:00)"}, markers=True)
+                  labels={"index_pct": "% of WHO guideline", "hour_of_day": "hour of the day"}, markers=True)
     fig.update_xaxes(tickmode="array", tickvals=list(range(24)), ticktext=[f"{h:02d}" for h in range(24)], range=[-0.5, 23.5])
     for x0, x1 in [(-0.5, awake[0] - 0.5), (awake[1] - 0.5, 23.5)]:      # hours you cannot go out: greyed out
         if x1 > x0:
@@ -141,7 +141,7 @@ with tab_when:
     heat = grid.pivot(index="month_of_year", columns="hour_of_day", values="index_pct")
     fig = px.imshow(heat.values, x=[f"{h:02d}" for h in heat.columns], y=[MONTHS[m - 1] for m in heat.index],
                     color_continuous_scale="RdYlGn_r", aspect="auto",
-                    labels={"x": "hour of the day (13 = 13:00-14:00)", "y": "", "color": "% of WHO"})
+                    labels={"x": "hour of the day", "y": "", "color": "% of WHO"})
     st.plotly_chart(fig, width="stretch")
 
 # ---------- WHERE ----------
