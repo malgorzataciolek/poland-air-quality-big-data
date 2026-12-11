@@ -2,6 +2,23 @@
 
 Big Data Analytics, University of Warsaw, winter semester 2026/2027.
 
+**Question:** when and where is it best to run and to air your flat in Warsaw?
+
+| What | Where |
+|---|---|
+| Dashboard (Streamlit) | `dashboard/app.py` · link: [to add] |
+| 2-page paper | `report/paper.docx` (edit) · `report/paper.pdf` (submit) |
+| Pipeline notebooks | `notebooks/01_bronze` → `02_silver` → `03_gold` → `04_semantic_layer` → `05_dashboard_data` |
+
+### Working on the dashboard
+
+1. `git clone https://github.com/malgorzataciolek/poland-air-quality-big-data.git`
+2. `pip install -r dashboard/requirements.txt`
+3. `streamlit run dashboard/app.py` → opens at http://localhost:8501, reloads on every save
+4. Work on a branch and open a pull request: every push to `main` redeploys the live app within 1-2 minutes.
+
+Texts, charts, colours and filters need only `dashboard/app.py`: the data is in `dashboard/data/`. New data (another pollutant or city) needs notebook 05, which reads BigQuery (Google Cloud access needed).
+
 ## Dataset
 
 [Poland Air Quality Dataset (2017-2023) + weather](https://www.kaggle.com/datasets/wisekinder/poland-air-quality-monitoring-dataset-2017-2023) on Kaggle. Licence: Apache 2.0. The measurements come from GIOŚ, the Polish Chief Inspectorate of Environmental Protection.
