@@ -171,8 +171,18 @@ with tab_where:
                              initial_view_state=pdk.ViewState(latitude=52.23, longitude=21.01, zoom=10),
                              tooltip={"text": "{station_name}\n{station_type} station\ntypical level {typical_level} (" + "{pct_who}% of WHO)"}))
     st.caption("Colors indicate air quality relative to the WHO guideline: green is below 75%, yellow is around 100%, and red exceeds 125%. Typical level shows the station's median daily average from 2021–2023.")
-    st.dataframe(points[["station_name", "station_type", "typical_level", "pct_who"]]
-                 .sort_values("pct_who").rename(columns={"pct_who": "% of WHO"}), hide_index=True, width="stretch")
+    st.dataframe(
+        points[["station_name", "station_type", "typical_level", "pct_who"]]
+        .sort_values("pct_who")
+        .rename(columns={
+            "station_name": "Station name",
+            "station_type": "Station type",
+            "typical_level": "Typical level",
+            "pct_who": "% of WHO",
+        }),
+        hide_index=True,
+        width="stretch",
+    )
 
 # ---------- WEATHER ----------
 with tab_weather:
