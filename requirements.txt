@@ -5,3 +5,4 @@ dataproc-spark-connect   # Spark runs on Dataproc Serverless: no Java on the lap
 pandas
 db-dtypes
 ipykernel
+bigquery-magics           # %%bigquery cells, like %sql in Databricks

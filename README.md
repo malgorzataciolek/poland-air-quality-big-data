@@ -8,7 +8,7 @@ Big Data Analytics, University of Warsaw, winter semester 2026/2027.
 
 | Part | Files | Size | Format |
 |---|---|---|---|
-| Yearly measurements `2017/` … `2023/` | 203 | ~420 MB | Wide CSV: `Time` + one column per station (`<StationCode>-<Pollutant>-<1g/24g>`) |
+| Yearly measurements `2017/` … `2023/` | 207 | ~420 MB | Wide CSV: `Time` + one column per station (`<StationCode>-<Pollutant>-<1g/24g>`) |
 | `joint_data_2017-2023/` | 34 | ~500 MB | The same data, years concatenated per pollutant. Duplicates the yearly files: load only one of the two |
 | `stations_metadata.csv` | 1 | 0.2 MB | Station code, old code, start/end dates, type (traffic/background/industrial), area, voivodeship, city, lat/long. `;`-separated |
 | `stations_metadata2.csv` | 1 | 1 MB | Measurement positions: station × pollutant × averaging period, start/end dates |
@@ -24,6 +24,16 @@ Big Data Analytics, University of Warsaw, winter semester 2026/2027.
 | `bronze.raw_stations` | 1,116 |
 | `bronze.raw_measurement_positions` | 5,648 |
 | `bronze.raw_weather_daily` | 10,719,154 |
+
+## Silver (built 2026-12-11)
+
+| Table | Rows | Storage |
+|---|---|---|
+| `silver.measurements` | 58,669,052 | partitioned by month (`measurement_date`), clustered by pollutant, averaging, station |
+| `silver.stations` | 1,115 | |
+| `silver.weather_daily` | 10,719,154 | partitioned by month (`date`), clustered by place, postal code |
+
+Not in silver, on purpose: deposition files (monthly, different measurement) and `2021_BaP(PM10)_24g.csv` / `2023_Depozycja_1m.csv`, whose headers have no station codes. 3 station codes measure but are missing in the GIOŚ station list.
 
 ## How to run
 
@@ -45,11 +55,12 @@ The notebooks follow the class notebooks (Class 4: Spark, silver and gold; Class
 |---|---|---|
 | `notebooks/01_bronze.ipynb` | Kaggle -> bucket -> bronze tables | Python + PySpark |
 | `notebooks/02_silver.ipynb` | bronze -> silver (wide -> long, types, station codes) | PySpark + Spark SQL |
+| `notebooks/03_gold.ipynb` | silver -> gold star schema | SQL (BigQuery) |
 
 ```
 Kaggle files -> GCS bucket (raw_files/measurements/year=YYYY/) -> BRONZE (1:1 + source_file, loaded_at)
              -> SILVER (unpivoted to long format, typed, deduplicated, unified codes)
-             -> GOLD (star schema) -> metric view (semantic layer) -> Genie + dashboard -> recommendation
+             -> GOLD (star schema) -> semantic layer (metric definitions in BigQuery) -> dashboard + AI agent -> recommendation
 ```
 
 Planned gold model:
