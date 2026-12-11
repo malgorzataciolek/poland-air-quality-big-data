@@ -45,7 +45,7 @@ const children = [
   new Paragraph({ children: [t("When and where to run and air your flat in Warsaw", { bold: true, size: 32 })], spacing: { after: 40 } }),
   new Paragraph({ children: [t("58.7 million air quality measurements, 2017-2023 · Big Data Analytics, University of Warsaw, 2026/27", { italics: true, size: 20 })], spacing: { after: 20 } }),
   new Paragraph({ children: [t("Authors: [names, student IDs]", { size: 20 })], spacing: { after: 20 } }),
-  new Paragraph({ children: [t("Dashboard: [link] · Code: ", { size: 20 }), link("github.com/malgorzataciolek/poland-air-quality-big-data", "https://github.com/malgorzataciolek/poland-air-quality-big-data")], spacing: { after: 60 } }),
+  new Paragraph({ children: [t("Dashboard: ", { size: 20 }), link("warszawa-bieganie.streamlit.app", "https://warszawa-bieganie.streamlit.app"), t(" · Code: ", { size: 20 }), link("github.com/malgorzataciolek/poland-air-quality-big-data", "https://github.com/malgorzataciolek/poland-air-quality-big-data")], spacing: { after: 60 } }),
 
   h("1. Problem and recommendation"),
   p("Students in Warsaw run outdoors and air their flats every day, mostly without knowing when the air is worst. We asked: at what time of day, in which season and where is the air in Warsaw cleanest?"),

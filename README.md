@@ -6,7 +6,7 @@ Big Data Analytics, University of Warsaw, winter semester 2026/2027.
 
 | What | Where |
 |---|---|
-| Dashboard (Streamlit) | `dashboard/app.py` · link: [to add] |
+| Dashboard (Streamlit) | https://warszawa-bieganie.streamlit.app · code: `dashboard/app.py` |
 | 2-page paper | `report/paper.docx` (edit) · `report/paper.pdf` (submit) |
 | Pipeline notebooks | `notebooks/01_bronze` → `02_silver` → `03_gold` → `04_semantic_layer` → `05_dashboard_data` |
 
