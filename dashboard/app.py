@@ -92,7 +92,7 @@ station_type = STATION_TYPES[place]
 months = SEASONS[season]
 base = with_ozone(hourly[hourly["year"].between(*years) & hourly["pollutant"].isin(chosen)], station_type)
 
-st.title("When and where to run and air your flat in Warsaw")
+st.title("Where to Run and When to Air Out Your Apartment")
 st.caption("Air quality index = pollutant level ÷ WHO 2021 guideline (24-hour; ozone: 8-hour). "
            "100% = at the guideline. The index of an hour is its worst pollutant.")
 
